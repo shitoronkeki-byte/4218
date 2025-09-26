@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>啓示録クイズ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Yu Gothic', 'Hiragino Sans', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .start-screen {
+            animation: fadeIn 0.8s ease-in;
+        }
+        
+        .start-screen h1 {
+            color: #4a5568;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        
+        .start-screen p {
+            color: #718096;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .quiz-screen {
+            display: none;
+            text-align: left;
+        }
+        
+        .progress-bar {
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        
+        .question-counter {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .question {
+            color: #2d3748;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        
+        .answer-input {
+            width: 100%;
+            min-height: 80px;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Yu Gothic', 'Hiragino Sans', sans-serif;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+            margin-bottom: 15px;
+        }
+        
+        .answer-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .submit-btn {
+            background: #48bb78;
+            margin-right: 10px;
+        }
+        
+        .submit-btn:hover {
+            background: #38a169;
+        }
+        
+        .result {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: 600;
+        }
+        
+        .correct {
+            background: #f0fff4;
+            color: #22543d;
+            border: 2px solid #9ae6b4;
+        }
+        
+        .incorrect {
+            background: #fff5f5;
+            color: #742a2a;
+            border: 2px solid #feb2b2;
+        }
+        
+        .correct-answer {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .correct-answer h4 {
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+        
+        .correct-answer ul {
+            margin-left: 20px;
+        }
+        
+        .correct-answer li {
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+        
+        .final-score {
+            display: none;
+            text-align: center;
+        }
+        
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .reset-btn {
+            background: #ed8936;
+            margin-top: 20px;
+        }
+        
+        .reset-btn:hover {
+            background: #dd6b20;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .quiz-screen, .final-score {
+            animation: fadeIn 0.5s ease-in;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- スタート画面 -->
+        <div class="start-screen" id="startScreen">
+            <div class="mode-selection">
+                <h3 style="color: #4a5568; margin-bottom: 20px;">出題方法を選択してください</h3>
+                <button class="btn mode-btn" onclick="startQuiz('sequential')" style="margin: 10px;">問1から順番に出題</button>
+                <button class="btn mode-btn" onclick="startQuiz('random')" style="margin: 10px;">ランダムに出題</button>
+            </div>
+        </div>
+        
+        <!-- クイズ画面 -->
+        <div class="quiz-screen" id="quizScreen">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <div class="question-counter" id="questionCounter">問題 1 / 10</div>
+            <div class="question" id="questionText"></div>
+            
+            <div id="answerContainer"></div>
+            
+            <button class="btn submit-btn" onclick="submitAnswer()">回答する</button>
+            <button class="btn" onclick="nextQuestion()" id="nextBtn" style="display:none;">次の問題</button>
+            <button class="btn" onclick="retryQuestion()" id="retryBtn" style="display:none; background: #f6ad55;">もう一度</button>
+            
+            <div id="result"></div>
+        </div>
+        
+        <!-- 最終スコア画面 -->
+        <div class="final-score" id="finalScore">
+            <h2 style="color: #4a5568; margin-bottom: 30px;">クイズ完了！</h2>
+            <div class="score-circle" id="scoreCircle">0/10</div>
+            <p style="color: #718096; font-size: 1.2rem; margin-bottom: 20px;" id="scoreMessage">お疲れさまでした！</p>
+            <button class="btn reset-btn" onclick="resetQuiz()">もう一度挑戦</button>
+        </div>
+    </div>
+
+    <script>
+        // クイズデータ
+        const quizData = [
+            {
+                "question": "1.啓22章18〜19節を書きなさい。",
+                "answers": [
+                    "私は、この書の預言のことばを聞くすべての者にあかしする。もし、これにつけ加える者があれば、神はこの書に書いてある災害をその人に加えられる。また、この預言の書のことばを少しでも取り除く者があれば、神は、この書に書いてあるいのちの木と聖なる都から、その人の受ける分を取り除かれる。"
+                ]
+            },
+            {
+                "question": "啓22:18~19には「啓示録を加減すると天国に入れずに災い（呪い）を受ける」と言われている。では、今日真の正統の実体は①誰であり、真の異端の実体は②誰なのか、書きなさい。",
+                "answers": ["啓示録の通りに創造されて啓示録に精通した新天地", "啓示録を加減したカトリックとプロテスタント"]
+            },
+            {
+                "question": "再臨の時、イエス様は①どのような姿で来られ（啓1章）、啓2〜3章が成就された場所は、啓示録の②何章のどこと同じ場所なのか、書きなさい。",
+                "answers": ["霊体（神霊体、聖霊体）", "啓13章の天の幕屋"]
+            },
+            {
+                "question": "啓6章で、イエス様が背教した選民を裁かれた理由は①何であり、啓示録で新しい国と新しい民族（新しい天と新しい地）は、②どのような事の後に創造された③どこなのか、書きなさい。",
+                "answers": ["啓2〜3章で手紙を受け取っても悔い改めなかったため", "啓6章の先天の太陽・月・星に対する審判の後", "啓7章の印を押された12枝派"]
+            },
+            {
+                "question": "神様とイエス様が来られる時、二つを持って来られる（啓21:1~6）。それは何なのか、書きなさい。",
+                "answers": ["天国", "永遠のいのちの食物"]
+            },
+            {
+                "question": "無形の実体は、何を通じて知ることができるのか、書きなさい。",
+                "answers": ["有形の実体"]
+            },
+            {
+                "question": "啓4章の霊界の神様と神様の御座は無形の実体である。これを知ることができる有形の実体は何なのか、書きなさい。",
+                "answers": ["啓14章のシオン山にいる印を押された12枝派"]
+            },
+            {
+                "question": "啓示録の三つの秘密は何なのか、聖句と一緒に書きなさい。",
+                "answers": [
+                    "七つの星と七つの金の燭台の秘密。啓1:20",
+                    "淫婦バビロンと、七つの頭と十本の角を持った獣の秘密。啓17:5~7",
+                    "終わりの第七のラッパの秘密。啓10:7"
+                ]
+            },
+            {
+                "question": "末世に食べるべき食物は何なのか、書きなさい。",
+                "answers": ["啓示録の真の意味とその実状（実体）の証し"]
+            },
+            {
+                "question": "啓示録の事件の始まりは①何であり、啓示録の事件の終わりは②何なのか、聖書の章と一緒に書きなさい。",
+                "answers": ["イエス様が七人の使者を立てられる", "新しい天と新しい地に神様と霊界の天国が下って来る。啓21章"]
+            }
+        ];
+        
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+        let questionOrder = [];
+        let isRandomMode = false;
+        
+        function startQuiz(mode) {
+            isRandomMode = (mode === 'random');
+            
+            // 問題の順序を設定
+            if (isRandomMode) {
+                questionOrder = [...Array(quizData.length).keys()];
+                // Fisher-Yatesアルゴリズムでシャッフル
+                for (let i = questionOrder.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [questionOrder[i], questionOrder[j]] = [questionOrder[j], questionOrder[i]];
+                }
+            } else {
+                questionOrder = [...Array(quizData.length).keys()];
+            }
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('quizScreen').style.display = 'block';
+            loadQuestion();
+        }
+        
+        function loadQuestion() {
+            const actualQuestionIndex = questionOrder[currentQuestionIndex];
+            const question = quizData[actualQuestionIndex];
+            document.getElementById('questionCounter').textContent = `問題 ${currentQuestionIndex + 1} / ${quizData.length}`;
+            document.getElementById('questionText').textContent = question.question;
+            
+            // 回答欄を動的に生成
+            const answerContainer = document.getElementById('answerContainer');
+            answerContainer.innerHTML = '';
+            
+            const answerCount = question.answers.length;
+            for (let i = 0; i < answerCount; i++) {
+                const label = document.createElement('label');
+                label.textContent = answerCount > 1 ? `回答${i + 1}:` : '回答:';
+                label.style.display = 'block';
+                label.style.marginBottom = '8px';
+                label.style.fontWeight = '600';
+                label.style.color = '#4a5568';
+                
+                const textarea = document.createElement('textarea');
+                textarea.className = 'answer-input';
+                textarea.id = `answerInput${i}`;
+                textarea.placeholder = 'ここに回答を入力してください...';
+                
+                answerContainer.appendChild(label);
+                answerContainer.appendChild(textarea);
+            }
+            
+            document.getElementById('result').innerHTML = '';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('retryBtn').style.display = 'none';
+            
+            // プログレスバーの更新
+            const progress = ((currentQuestionIndex) / quizData.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            answered = false;
+        }
+        
+        function submitAnswer() {
+            if (answered) return;
+            
+            const actualQuestionIndex = questionOrder[currentQuestionIndex];
+            const correctAnswers = quizData[actualQuestionIndex].answers;
+            const answerInputs = [];
+            
+            // すべての回答を収集
+            for (let i = 0; i < correctAnswers.length; i++) {
+                const inputElement = document.getElementById(`answerInput${i}`);
+                answerInputs.push(inputElement.value.trim());
+            }
+            
+            // 正解かどうかチェック
+            let isCorrect = true;
+            for (let i = 0; i < correctAnswers.length; i++) {
+                if (answerInputs[i] !== correctAnswers[i]) {
+                    isCorrect = false;
+                    break;
+                }
+            }
+            
+            const resultDiv = document.getElementById('result');
+            if (isCorrect) {
+                score++;
+                resultDiv.innerHTML = '<div class="result correct">✓ 正解！</div>';
+                document.getElementById('nextBtn').style.display = 'inline-block';
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="result incorrect">✗ 不正解</div>
+                    <div class="correct-answer">
+                        <h4>正解:</h4>
+                        <ul>
+                            ${correctAnswers.map((answer, index) => `<li>${correctAnswers.length > 1 ? `回答${index + 1}: ` : ''}${answer}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+                document.getElementById('retryBtn').style.display = 'inline-block';
+                document.getElementById('nextBtn').style.display = 'inline-block';
+            }
+            
+            answered = true;
+        }
+        
+        function retryQuestion() {
+            // 回答欄をクリア
+            const actualQuestionIndex = questionOrder[currentQuestionIndex];
+            const correctAnswers = quizData[actualQuestionIndex].answers;
+            for (let i = 0; i < correctAnswers.length; i++) {
+                const inputElement = document.getElementById(`answerInput${i}`);
+                inputElement.value = '';
+            }
+            
+            // 結果とボタンを隠す
+            document.getElementById('result').innerHTML = '';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('retryBtn').style.display = 'none';
+            answered = false;
+        }
+        
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showFinalScore();
+            }
+        }
+        
+        function showFinalScore() {
+            document.getElementById('quizScreen').style.display = 'none';
+            document.getElementById('finalScore').style.display = 'block';
+            
+            document.getElementById('scoreCircle').textContent = `${score}/${quizData.length}`;
+            
+            const percentage = (score / quizData.length) * 100;
+            let message = '';
+            if (percentage === 100) {
+                message = '完璧です！素晴らしい！';
+            } else if (percentage >= 80) {
+                message = 'とても良くできました！';
+            } else if (percentage >= 60) {
+                message = 'まずまずの成績です。';
+            } else {
+                message = 'もう一度挑戦してみましょう！';
+            }
+            
+            document.getElementById('scoreMessage').textContent = message;
+            
+            // プログレスバーを100%に
+            document.getElementById('progressFill').style.width = '100%';
+        }
+        
+        function resetQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            questionOrder = [];
+            isRandomMode = false;
+            document.getElementById('finalScore').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'block';
+        }
+        
+        // Enterキーで送信（最初の入力欄のみ）
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' && event.ctrlKey && !answered) {
+                const firstInput = document.getElementById('answerInput0');
+                if (firstInput && document.activeElement === firstInput) {
+                    event.preventDefault();
+                    submitAnswer();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
